@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { SearchInput } from './components/SearchInput'
 import { ItemList } from './components/ItemList'
 import { LoadingState } from './components/LoadingState'
@@ -6,6 +7,20 @@ import { useSearch } from './hooks/useSearch'
 
 export default function App() {
   const { query, setQuery, results, isLoading, error } = useSearch()
+
+  // Ctrl+K to focus and clear the search input.
+  useEffect(() => {
+    const handleKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+        e.preventDefault()
+        setQuery('')
+        const input = document.querySelector<HTMLInputElement>('input[aria-label="Search items"]')
+        input?.focus()
+      }
+    }
+    window.addEventListener('keydown', handleKey)
+    return () => window.removeEventListener('keydown', handleKey)
+  }, [setQuery])
 
   return (
     <div className="min-h-screen bg-gray-950 text-white">
@@ -24,7 +39,11 @@ export default function App() {
           <p className="mt-2 text-xs text-gray-600">
             Press{' '}
             <kbd className="px-1 py-0.5 bg-gray-800 rounded text-gray-400 font-mono text-xs">/</kbd>
-            {' '}to focus
+            {' '}to focus &middot;{' '}
+            <kbd className="px-1 py-0.5 bg-gray-800 rounded text-gray-400 font-mono text-xs">Ctrl K</kbd>
+            {' '}to clear &middot;{' '}
+            <kbd className="px-1 py-0.5 bg-gray-800 rounded text-gray-400 font-mono text-xs">Esc</kbd>
+            {' '}to blur
           </p>
         </div>
 
@@ -34,13 +53,13 @@ export default function App() {
           </div>
         )}
 
-        {/* TODO: Replace this placeholder with conditional rendering.
-            - Show <LoadingState /> when isLoading is true
-            - Show <ItemList items={results} /> when results exist and not loading
-            - Show <EmptyState query={query} /> when results are empty and not loading */}
-        <div className="text-gray-500 text-sm text-center py-16">
-          Implement useSearch to see results here.
-        </div>
+        {isLoading ? (
+          <LoadingState />
+        ) : results.length > 0 ? (
+          <ItemList items={results} query={query} />
+        ) : (
+          <EmptyState query={query} />
+        )}
       </div>
     </div>
   )
